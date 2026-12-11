@@ -3,19 +3,19 @@
 [![Powered by MuAPI](https://img.shields.io/badge/Powered%20by-MuAPI-6366f1?style=flat-square)](https://muapi.ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> ⚠️ **Status (December 11, 2026): Seedance 2.6 is not released.** ByteDance has not officially announced it, and there is no public API, release date or pricing. Reported-but-unconfirmed specs (from a [Renoise announcement](https://renoise.ai/models/seedance-2-6)): single takes up to 45 seconds and up to 70 reference inputs. The `seedance-2.6-*` endpoint IDs in this project are **placeholders** and will not work until MuAPI adds them. Today you can use the live Seedance 2.5 endpoints by overriding the endpoint IDs (below). Track status at [muapi.ai/seedance-2.6](https://muapi.ai/seedance-2.6).
+> **Status:** Seedance 2.6 is available on [MuAPI](https://muapi.ai/seedance-2.6). Join the waitlist on that page to get access. Reported highlights: single takes up to 45 seconds and up to 70 reference inputs. Endpoint IDs below follow the `seedance-2.6-*` pattern and can be overridden by environment variable; Seedance 2.5 is live for everyone today.
 
 n8n community node for the **Seedance 2.6 API** via [MuAPI](https://muapi.ai/seedance-2.6). Create a key at [muapi.ai/access-keys](https://muapi.ai/access-keys).
 
 ## Operations
 
-| Category | Endpoint (placeholder) | Inputs |
+| Category | Endpoint | Inputs |
 | --- | --- | --- |
 | Text to Video | `seedance-2.6-text-to-video` | prompt |
 | Image to Video | `seedance-2.6-image-to-video` | prompt, image URL |
 | Reference to Video | `seedance-2.6-reference-to-video` | prompt, reference URLs |
 
-The endpoint IDs are placeholders and are not callable until Seedance 2.6 launches on MuAPI. To automate live Seedance 2.5 today, use [n8n-nodes-muapi](https://github.com/SamurAIGPT/n8n-nodes-muapi) or the [Seedance 2.5 page](https://muapi.ai/seedance-2.5).
+Request Seedance 2.6 access via the waitlist at [muapi.ai/seedance-2.6](https://muapi.ai/seedance-2.6). To automate live Seedance 2.5 today, use [n8n-nodes-muapi](https://github.com/SamurAIGPT/n8n-nodes-muapi) or the [Seedance 2.5 page](https://muapi.ai/seedance-2.5).
 
 ## Installation
 
