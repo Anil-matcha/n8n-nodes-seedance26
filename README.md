@@ -18,6 +18,8 @@ n8n community node for the **Seedance 2.6 API** via [MuAPI](https://muapi.ai/see
 | Video Edit | `seedance-2.6-intl-video-edit` | prompt, video URL, optional image/audio references (output keeps the source length) |
 | Video Extend | `seedance-2.6-intl-video-extend` | prompt, video URL, duration of new footage |
 
+Pick the **Model** for each operation: Intl (default), Standard, or Spicy (`seedance-2.6-spicy-*`, relaxed moderation, same inputs).
+
 Shared options: **Resolution** `720p` / `1080p` / `4k` (no 480p), **Duration** 4–30 seconds, **Generate Audio**, **Seed**.
 
 ## Pricing
@@ -26,11 +28,13 @@ Pay per second of output (pricing is billed per generation, no subscription):
 
 | Resolution | Without reference video | With reference / source video |
 | --- | --- | --- |
-| 720p | $0.38/s | $0.23/s |
-| 1080p | $0.95/s | $0.575/s |
-| 4K | $1.52/s | $0.92/s |
+| 720p | ~~$0.38/s~~ **$0.361/s** | ~~$0.23/s~~ **$0.2185/s** |
+| 1080p | ~~$0.95/s~~ **$0.9025/s** | ~~$0.575/s~~ **$0.54625/s** |
+| 4K | ~~$1.52/s~~ **$1.444/s** | ~~$0.92/s~~ **$0.874/s** |
 
-With reference or source video (reference-to-video with video references, video edit, video extend) the lower rate applies to both the billed reference footage and the output. Each clip counts at least 2 seconds, billed input is at least two thirds of the output, and reference footage is capped at 30 seconds in total. Reference images and audio add no charge. Example: a 5 s 720p text-to-video clip costs $1.90.
+With reference or source video (reference-to-video with video references, video edit, video extend) the lower rate applies to both the billed reference footage and the output. Each clip counts at least 2 seconds, billed input is at least two thirds of the output, and reference footage is capped at 30 seconds in total. Reference images and audio add no charge. Example: a 5 s 720p text-to-video clip costs $1.805 (list $1.90).
+
+Standard and Intl endpoints carry a standing **5% off** (list price shown struck through). Seedance 2.6 Spicy is priced at list x1.15 with no discount: [muapi.ai/seedance-2.6-spicy](https://muapi.ai/seedance-2.6-spicy).
 
 ## Installation
 
@@ -47,6 +51,7 @@ Add a **Seedance 2.6 API** credential with your MuAPI key (sent as `x-api-key`).
 ## Related projects
 
 - [Seedance 2.6 on MuAPI](https://muapi.ai/seedance-2.6) — landing page, endpoints and pricing
+- [Seedance 2.6 Spicy on MuAPI](https://muapi.ai/seedance-2.6-spicy) — relaxed-moderation tier, same six modes
 - [MuAPI video generation guide](https://muapi.ai/docs/video-generation) — shared async workflow
 - [MuAPI API keys](https://muapi.ai/access-keys) — create a key
 - [Seedance-2.6-API](https://github.com/Anil-matcha/Seedance-2.6-API) — Python guide
