@@ -22,25 +22,33 @@ function buildPayload(
   itemIndex: number,
 ): Record<string, unknown> {
   const get = (name: string) => ctx.getNodeParameter(name, itemIndex);
-  const common = {
+  const extra = get('extra') as { generate_audio?: boolean; seed?: number };
+  const payload: Record<string, unknown> = {
+    prompt: get('prompt'),
     resolution: get('resolution'),
-    aspect_ratio: get('aspect_ratio'),
-    duration: get('duration'),
   };
+  if (extra.generate_audio !== undefined) payload.generate_audio = extra.generate_audio;
+  if (extra.seed !== undefined && extra.seed >= 0) payload.seed = extra.seed;
 
-  if (category === 'textToVideo') {
-    return { prompt: get('t2v_prompt'), ...common };
+  // Edit keeps the source clip length, so it takes no duration.
+  if (category !== 'videoEdit') payload.duration = get('duration');
+  // Aspect ratio only applies when no image or video input fixes the framing.
+  if (category === 'textToVideo' || category === 'referenceToVideo') payload.aspect_ratio = get('aspect_ratio');
+
+  if (category === 'imageToVideo') payload.image_url = get('image_url');
+  if (category === 'firstLastFrame') payload.images_list = [get('first_frame_url'), get('last_frame_url')];
+  if (category === 'videoEdit' || category === 'videoExtend') payload.video_url = get('video_url');
+
+  if (category === 'referenceToVideo' || category === 'videoEdit') {
+    const images = csv(get('ref_images'));
+    const audios = csv(get('ref_audios'));
+    if (images.length) payload.images_list = images;
+    if (audios.length) payload.audios_list = audios;
   }
-  if (category === 'imageToVideo') {
-    return { prompt: get('i2v_prompt'), image_url: get('i2v_image_url'), ...common };
+  if (category === 'referenceToVideo') {
+    const videos = csv(get('ref_videos'));
+    if (videos.length) payload.videos_list = videos;
   }
-  const payload: Record<string, unknown> = { prompt: get('ref_prompt'), ...common };
-  const images = csv(get('ref_images'));
-  const videos = csv(get('ref_videos'));
-  const audios = csv(get('ref_audios'));
-  if (images.length) payload.images_list = images;
-  if (videos.length) payload.videos_list = videos;
-  if (audios.length) payload.audios_list = audios;
   return payload;
 }
 
@@ -52,7 +60,7 @@ export class Seedance26Predictor implements INodeType {
     group: ['transform'],
     version: 1,
     subtitle: '={{$parameter["model"] || "Seedance 2.6"}}',
-    description: 'Create high-quality AI videos with ByteDance Seedance 2.6',
+    description: 'Create AI videos up to 4K with ByteDance Seedance 2.6: text, image, first/last frame, reference, edit and extend',
     defaults: {
       name: 'Seedance 2.6',
     },
@@ -73,7 +81,10 @@ export class Seedance26Predictor implements INodeType {
         options: [
           { value: 'textToVideo', name: 'Text to Video' },
           { value: 'imageToVideo', name: 'Image to Video' },
+          { value: 'firstLastFrame', name: 'First & Last Frame' },
           { value: 'referenceToVideo', name: 'Reference to Video' },
+          { value: 'videoEdit', name: 'Video Edit' },
+          { value: 'videoExtend', name: 'Video Extend' },
         ],
         default: 'textToVideo',
       },
@@ -89,60 +100,63 @@ export class Seedance26Predictor implements INodeType {
         required: true,
       },
 
-      // T2V
       {
         displayName: 'Prompt',
-        name: 't2v_prompt',
+        name: 'prompt',
         type: 'string',
         typeOptions: { rows: 4 },
         default: '',
         required: true,
-        displayOptions: { show: { category: ['textToVideo'] } },
-      },
-
-      // I2V
-      {
-        displayName: 'Prompt',
-        name: 'i2v_prompt',
-        type: 'string',
-        typeOptions: { rows: 4 },
-        default: '',
-        required: true,
-        displayOptions: { show: { category: ['imageToVideo'] } },
+        description: 'For reference mode, refer to assets in order as @Image1, @Video1, @Audio1',
       },
       {
         displayName: 'Image URL',
-        name: 'i2v_image_url',
+        name: 'image_url',
         type: 'string',
         default: '',
         required: true,
+        description: 'First-frame image. Output follows the image aspect ratio.',
         displayOptions: { show: { category: ['imageToVideo'] } },
       },
-
-      // Reference
       {
-        displayName: 'Prompt',
-        name: 'ref_prompt',
+        displayName: 'First Frame URL',
+        name: 'first_frame_url',
         type: 'string',
-        typeOptions: { rows: 4 },
         default: '',
         required: true,
-        displayOptions: { show: { category: ['referenceToVideo'] } },
+        displayOptions: { show: { category: ['firstLastFrame'] } },
+      },
+      {
+        displayName: 'Last Frame URL',
+        name: 'last_frame_url',
+        type: 'string',
+        default: '',
+        required: true,
+        displayOptions: { show: { category: ['firstLastFrame'] } },
+      },
+      {
+        displayName: 'Video URL',
+        name: 'video_url',
+        type: 'string',
+        default: '',
+        required: true,
+        description: 'Source video to edit or extend',
+        displayOptions: { show: { category: ['videoEdit', 'videoExtend'] } },
       },
       {
         displayName: 'Reference Image URLs',
         name: 'ref_images',
         type: 'string',
         default: '',
-        description: 'Comma or newline separated URLs',
-        displayOptions: { show: { category: ['referenceToVideo'] } },
+        description: 'Comma or newline separated URLs (up to 10)',
+        displayOptions: { show: { category: ['referenceToVideo', 'videoEdit'] } },
       },
       {
         displayName: 'Reference Video URLs',
         name: 'ref_videos',
         type: 'string',
         default: '',
-        description: 'Comma or newline separated URLs',
+        description: 'Comma or newline separated URLs (up to 5)',
         displayOptions: { show: { category: ['referenceToVideo'] } },
       },
       {
@@ -150,8 +164,8 @@ export class Seedance26Predictor implements INodeType {
         name: 'ref_audios',
         type: 'string',
         default: '',
-        description: 'Comma or newline separated URLs',
-        displayOptions: { show: { category: ['referenceToVideo'] } },
+        description: 'Comma or newline separated URLs (up to 5)',
+        displayOptions: { show: { category: ['referenceToVideo', 'videoEdit'] } },
       },
 
       // Shared
@@ -160,11 +174,11 @@ export class Seedance26Predictor implements INodeType {
         name: 'resolution',
         type: 'options',
         options: [
-          { value: '1080p', name: '1080p' },
           { value: '720p', name: '720p' },
-          { value: '480p', name: '480p' },
+          { value: '1080p', name: '1080p' },
+          { value: '4k', name: '4K' },
         ],
-        default: '1080p',
+        default: '720p',
       },
       {
         displayName: 'Aspect Ratio',
@@ -179,13 +193,28 @@ export class Seedance26Predictor implements INodeType {
           { value: '21:9', name: '21:9 (Ultrawide)' },
         ],
         default: '16:9',
+        description: 'Only used when no reference image or video is supplied',
+        displayOptions: { show: { category: ['textToVideo', 'referenceToVideo'] } },
       },
       {
         displayName: 'Duration (seconds)',
         name: 'duration',
         type: 'number',
-        typeOptions: { minValue: 1, maxValue: 30 },
+        typeOptions: { minValue: 4, maxValue: 30 },
         default: 5,
+        description: 'Output length, 4-30 seconds. For Video Extend this is the length of new footage.',
+        displayOptions: { hide: { category: ['videoEdit'] } },
+      },
+      {
+        displayName: 'Additional Fields',
+        name: 'extra',
+        type: 'collection',
+        placeholder: 'Add Field',
+        default: {},
+        options: [
+          { displayName: 'Generate Audio', name: 'generate_audio', type: 'boolean', default: true },
+          { displayName: 'Seed', name: 'seed', type: 'number', default: -1, description: 'Use -1 for random' },
+        ],
       },
 
       {

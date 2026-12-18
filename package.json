@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-seedance26",
-  "version": "1.0.0",
-  "description": "n8n community node for ByteDance Seedance 2.6 (Seedance 2.6 API). Automate text-to-video, image-to-video and reference-to-video generation in n8n workflows via MuAPI.",
+  "version": "1.1.0",
+  "description": "n8n community node for ByteDance Seedance 2.6 (Seedance 2.6 API). Automate text-to-video, image-to-video, first/last frame, reference-to-video, video edit and video extend at 720p, 1080p and 4K in n8n workflows via MuAPI.",
   "keywords": [
     "n8n-community-node-package",
     "seedance",
@@ -12,6 +12,8 @@
     "text-to-video",
     "image-to-video",
     "reference-to-video",
+    "video-edit",
+    "video-extend",
     "generative-ai",
     "ai-automation",
     "workflow-automation",
